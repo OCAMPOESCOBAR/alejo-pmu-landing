@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   ArrowRight,
+  ChevronLeft,
+  ChevronRight,
   Heart,
   Instagram,
   MapPin,
@@ -22,6 +24,18 @@ import eyeliner from "./assets/services-eyeliner.jpg";
 import pestana from "./assets/services-pestanas.jpg";
 import artist from "./assets/alejandro-sobre-mi.jpg";
 // import journey from './assets/journey-grid.jpg';
+import browOne from "./assets/brows/brows_1.jpg";
+import browTwo from "./assets/brows/brows_2.jpg";
+import browThree from "./assets/brows/brows_3.jpg";
+import browFour from "./assets/brows/brows_4.jpg";
+import browFive from "./assets/brows/brows_5.jpg";
+
+const browAlbum = [browOne, browTwo, browThree, browFour, browFive];
+const whatsappLink =
+  "https://wa.me/34642578033?text=Hola%20Alejo!%20Quiero%20agendar%20una%20cita%20contigo";
+
+const whatsappLink2 =
+  "https://wa.me/529516319129?text=Quiero%20agendar%20una%20cita%20contigo";
 
 const services = [
   {
@@ -61,11 +75,11 @@ const steps = [
   ["Estabilizador de color", "Para lograr el acabado y color perfecto."],
 ];
 
-function Button({ children = "Agenda tu cita" }) {
+function Button({ children = "Agenda tu cita", href = whatsappLink, variant = "primary" }) {
   return (
     <a
-      className="button"
-      href="https://wa.me/34672800967?text=Hola%20Alejo!%20Quiero%20agendar%20una%20cita%20contigo"
+      className={`button button-${variant}`}
+      href={href}
     >
       <span>{children}</span>
       <ArrowRight size={17} strokeWidth={1.8} />
@@ -73,9 +87,67 @@ function Button({ children = "Agenda tu cita" }) {
   );
 }
 
+function CtaGroup() {
+  return (
+    <div className="cta-group">
+      <Button />
+      <Button
+        variant="secondary"
+        href={`${whatsappLink2}&formacion=oaxaca-mexico`}
+      >
+        Formación Oaxaca México
+      </Button>
+    </div>
+  );
+}
+
+function BrowGallery({ isOpen, activeIndex, onClose, onSelect, onPrevious, onNext }) {
+  if (!isOpen) return null;
+
+  return (
+    <div className="gallery-backdrop" role="dialog" aria-modal="true" aria-label="Galería de cejas" onClick={onClose}>
+      <div className="gallery-modal" onClick={(event) => event.stopPropagation()}>
+        <div className="gallery-header">
+          <div>
+            <p className="eyebrow">Portafolio</p>
+            <h3>Diseños de cejas</h3>
+          </div>
+          <button className="gallery-close" type="button" onClick={onClose} aria-label="Cerrar galería">
+            <X size={22} />
+          </button>
+        </div>
+        <div className="gallery-feature">
+          <button className="gallery-nav gallery-prev" type="button" onClick={onPrevious} aria-label="Foto anterior">
+            <ChevronLeft size={24} />
+          </button>
+          <img src={browAlbum[activeIndex]} alt={`Resultado de cejas ${activeIndex + 1}`} />
+          <button className="gallery-nav gallery-next" type="button" onClick={onNext} aria-label="Siguiente foto">
+            <ChevronRight size={24} />
+          </button>
+        </div>
+        <div className="gallery-grid">
+          {browAlbum.map((image, index) => (
+            <button className={index === activeIndex ? "gallery-thumb is-active" : "gallery-thumb"} type="button" key={image} onClick={() => onSelect(index)}>
+              <img src={image} alt={`Miniatura de cejas ${index + 1}`} />
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function App() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isBrowGalleryOpen, setIsBrowGalleryOpen] = useState(false);
+  const [activeBrow, setActiveBrow] = useState(0);
   const closeMenu = () => setIsMenuOpen(false);
+  const openBrowGallery = () => {
+    setActiveBrow(0);
+    setIsBrowGalleryOpen(true);
+  };
+  const showPreviousBrow = () => setActiveBrow((index) => (index - 1 + browAlbum.length) % browAlbum.length);
+  const showNextBrow = () => setActiveBrow((index) => (index + 1) % browAlbum.length);
 
   return (
     <main>
@@ -121,7 +193,7 @@ function App() {
             Realza tu belleza natural con tecnicas PMU personalizadas, sutiles y
             pensadas para tu rostro.
           </p>
-          <Button />
+          <CtaGroup />
           <div className="hero-tags">
             <span>Cejas</span>
             <span>Labios</span>
@@ -142,7 +214,15 @@ function App() {
         </div>
         <div className="service-list">
           {services.map((service) => (
-            <article className="service-card" key={service.title}>
+            <article
+              className={service.title === "Cejas" ? "service-card service-card-clickable" : "service-card"}
+              key={service.title}
+              onClick={service.title === "Cejas" ? openBrowGallery : undefined}
+              onKeyDown={service.title === "Cejas" ? (event) => event.key === "Enter" && openBrowGallery() : undefined}
+              role={service.title === "Cejas" ? "button" : undefined}
+              tabIndex={service.title === "Cejas" ? 0 : undefined}
+              aria-label={service.title === "Cejas" ? "Abrir portafolio de cejas" : undefined}
+            >
               <img
                 src={service.image}
                 alt={`Servicio de ${service.title.toLowerCase()}`}
@@ -155,7 +235,7 @@ function App() {
             </article>
           ))}
         </div>
-        <Button />
+        <CtaGroup />
       </section>
 
       {/* <section className="section results-section">
@@ -198,7 +278,7 @@ function App() {
             </div>
           ))}
         </div>
-        <Button />
+        <CtaGroup />
       </section>
 
       <section id="about" className="section about-section">
@@ -236,7 +316,7 @@ function App() {
             </ul>
           </div>
         </div>
-        <Button />
+        <CtaGroup />
       </section>
 
       {/* <section className="section journey-section">
@@ -258,7 +338,7 @@ function App() {
         <div className="final-content">
           <h2>Lista para realzar tu belleza natural?</h2>
           <p>Creemos una version de ti que se sienta todavia mas tuya.</p>
-          <Button />
+          <CtaGroup />
           <div className="contact-grid">
             <a href="https://wa.me/34672800967?text=Hola%20Alejo!%20Quiero%20agendar%20una%20cita%20contigo">
               <Wand2 size={23} />
@@ -285,6 +365,14 @@ function App() {
         <a href="#about">About</a>
         <a href="#contacto">Contacto</a>
       </footer>
+      <BrowGallery
+        isOpen={isBrowGalleryOpen}
+        activeIndex={activeBrow}
+        onClose={() => setIsBrowGalleryOpen(false)}
+        onSelect={setActiveBrow}
+        onPrevious={showPreviousBrow}
+        onNext={showNextBrow}
+      />
     </main>
   );
 }
